@@ -3,1230 +3,320 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ModernShop - Your Premium Store</title>
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <title>Object Detection Camera</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.11.0"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3"></script>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-
-        :root {
-            --bg-primary: #ffffff;
-            --bg-secondary: #f8f9fa;
-            --bg-card: #ffffff;
-            --text-primary: #1a1a1a;
-            --text-secondary: #6b7280;
-            --border-color: #e5e7eb;
-            --accent: #2563eb;
-            --accent-hover: #1d4ed8;
-            --shadow: rgba(0, 0, 0, 0.1);
-            --success: #10b981;
-            --danger: #ef4444;
-            --warning: #f59e0b;
-        }
-
-        [data-theme="dark"] {
-            --bg-primary: #111827;
-            --bg-secondary: #1f2937;
-            --bg-card: #1f2937;
-            --text-primary: #f9fafb;
-            --text-secondary: #9ca3af;
-            --border-color: #374151;
-            --shadow: rgba(0, 0, 0, 0.3);
-        }
-
+        
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background-color: var(--bg-primary);
-            color: var(--text-primary);
-            transition: background-color 0.3s, color 0.3s;
-        }
-
-        @keyframes slideInDown {
-            from {
-                transform: translateY(-100%);
-                opacity: 0;
-            }
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
-        }
-
-        @keyframes slideInUp {
-            from {
-                transform: translateY(100%);
-                opacity: 0;
-            }
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        @keyframes scaleIn {
-            from {
-                transform: scale(0.9);
-                opacity: 0;
-            }
-            to {
-                transform: scale(1);
-                opacity: 1;
-            }
-        }
-
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-        }
-
-        @keyframes shimmer {
-            0% { background-position: -1000px 0; }
-            100% { background-position: 1000px 0; }
-        }
-
-        .header {
-            background-color: var(--bg-card);
-            border-bottom: 1px solid var(--border-color);
-            padding: 1rem 2rem;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 2px 4px var(--shadow);
-            animation: slideInDown 0.3s ease-out;
-        }
-
-        .header-content {
-            max-width: 1400px;
-            margin: 0 auto;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
             display: flex;
-            justify-content: space-between;
+            flex-direction: column;
             align-items: center;
-            gap: 2rem;
+            padding: 20px;
         }
-
-        .logo {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--accent);
-            cursor: pointer;
-            transition: transform 0.2s;
+        
+        h1 {
+            color: white;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
         }
-
-        .logo:hover {
-            transform: scale(1.05);
-        }
-
-        .search-bar {
-            flex: 1;
-            max-width: 600px;
+        
+        #container {
             position: relative;
-        }
-
-        .search-bar input {
+            max-width: 900px;
             width: 100%;
-            padding: 0.75rem 1rem;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            background-color: var(--bg-secondary);
-            color: var(--text-primary);
-            font-size: 0.95rem;
-            transition: border-color 0.2s, box-shadow 0.2s;
-        }
-
-        .search-bar input:focus {
-            outline: none;
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 1.5rem;
-        }
-
-        .icon-btn {
-            background: none;
-            border: none;
-            color: var(--text-primary);
-            cursor: pointer;
-            padding: 0.5rem;
-            border-radius: 8px;
-            transition: all 0.2s;
-            font-size: 1.2rem;
-            position: relative;
-        }
-
-        .icon-btn:hover {
-            background-color: var(--bg-secondary);
-            transform: scale(1.1);
-        }
-
-        .icon-btn:active {
-            transform: scale(0.95);
-        }
-
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            cursor: pointer;
-            padding: 0.5rem 1rem;
-            border-radius: 8px;
-            transition: all 0.2s;
-        }
-
-        .user-info:hover {
-            background-color: var(--bg-secondary);
-            transform: translateY(-2px);
-        }
-
-        .user-avatar {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            border: 2px solid var(--accent);
-        }
-
-        .btn {
-            padding: 0.75rem 1.5rem;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.95rem;
-            font-weight: 500;
-            transition: all 0.2s;
-            position: relative;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
             overflow: hidden;
         }
-
-        .btn::before {
-            content: '';
+        
+        #videoContainer {
+            position: relative;
+            width: 100%;
+            background: #000;
+        }
+        
+        #video {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        #canvas {
             position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 0;
-            height: 0;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.3);
-            transform: translate(-50%, -50%);
-            transition: width 0.6s, height 0.6s;
-        }
-
-        .btn:active::before {
-            width: 300px;
-            height: 300px;
-        }
-
-        .btn-primary {
-            background-color: var(--accent);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background-color: var(--accent-hover);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px var(--shadow);
-        }
-
-        .btn-secondary {
-            background-color: var(--bg-secondary);
-            color: var(--text-primary);
-            border: 1px solid var(--border-color);
-        }
-
-        .btn-secondary:hover {
-            background-color: var(--bg-primary);
-            border-color: var(--accent);
-        }
-
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 2rem;
-            animation: fadeIn 0.5s ease-out;
-        }
-
-        .categories {
-            display: flex;
-            gap: 1rem;
-            overflow-x: auto;
-            padding: 1rem 0;
-            margin-bottom: 2rem;
-            scrollbar-width: thin;
-        }
-
-        .categories::-webkit-scrollbar {
-            height: 6px;
-        }
-
-        .categories::-webkit-scrollbar-track {
-            background: var(--bg-secondary);
-            border-radius: 3px;
-        }
-
-        .categories::-webkit-scrollbar-thumb {
-            background: var(--accent);
-            border-radius: 3px;
-        }
-
-        .category-chip {
-            padding: 0.5rem 1.25rem;
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: all 0.3s;
-            font-size: 0.9rem;
-        }
-
-        .category-chip:hover {
-            background-color: var(--accent);
-            color: white;
-            border-color: var(--accent);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px var(--shadow);
-        }
-
-        .category-chip.active {
-            background-color: var(--accent);
-            color: white;
-            border-color: var(--accent);
-            animation: pulse 0.5s;
-        }
-
-        .products-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 2rem;
-            margin-bottom: 3rem;
-        }
-
-        .product-card {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            overflow: hidden;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            cursor: pointer;
-            animation: scaleIn 0.3s ease-out;
-        }
-
-        .product-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 12px 24px var(--shadow);
-            border-color: var(--accent);
-        }
-
-        .product-image {
-            width: 100%;
-            height: 240px;
-            object-fit: cover;
-            background-color: var(--bg-secondary);
-            transition: transform 0.3s;
-        }
-
-        .product-card:hover .product-image {
-            transform: scale(1.05);
-        }
-
-        .product-info {
-            padding: 1.25rem;
-        }
-
-        .product-title {
-            font-size: 1.1rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-        }
-
-        .product-category {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-            margin-bottom: 0.75rem;
-        }
-
-        .product-price {
-            font-size: 1.3rem;
-            font-weight: 700;
-            color: var(--accent);
-            margin-bottom: 1rem;
-        }
-
-        .modal {
-            display: none;
-            position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(0, 0, 0, 0.5);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-            animation: fadeIn 0.2s;
         }
-
-        .modal.active {
-            display: flex;
+        
+        #controls {
+            padding: 20px;
+            background: #f8f9fa;
         }
-
-        .modal-content {
-            background-color: var(--bg-card);
-            padding: 2rem;
-            border-radius: 16px;
-            max-width: 500px;
-            width: 90%;
-            max-height: 90vh;
-            overflow-y: auto;
-            animation: scaleIn 0.3s ease-out;
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1.5rem;
-        }
-
-        .modal-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-        }
-
-        .close-btn {
-            background: none;
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
             border: none;
-            font-size: 1.5rem;
-            cursor: pointer;
-            color: var(--text-secondary);
-            transition: all 0.2s;
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .close-btn:hover {
-            background-color: var(--bg-secondary);
-            color: var(--text-primary);
-            transform: rotate(90deg);
-        }
-
-        .form-group {
-            margin-bottom: 1.25rem;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 0.5rem;
-            font-weight: 500;
-            font-size: 0.9rem;
-        }
-
-        .form-group input, .form-group select, .form-group textarea {
-            width: 100%;
-            padding: 0.75rem;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            background-color: var(--bg-secondary);
-            color: var(--text-primary);
-            font-size: 0.95rem;
-            transition: all 0.2s;
-        }
-
-        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
-            outline: none;
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-        }
-
-        .form-group textarea {
-            resize: vertical;
-            min-height: 100px;
-        }
-
-        .admin-panel {
-            background: linear-gradient(135deg, var(--accent) 0%, #1d4ed8 100%);
-            border-radius: 12px;
-            padding: 2rem;
-            margin-bottom: 2rem;
-            color: white;
-            animation: slideInDown 0.5s ease-out;
-        }
-
-        .admin-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1rem;
-        }
-
-        .admin-panel .btn-primary {
-            background-color: white;
-            color: var(--accent);
-        }
-
-        .admin-panel .btn-primary:hover {
-            background-color: rgba(255, 255, 255, 0.9);
-        }
-
-        .cart-badge {
-            position: absolute;
-            top: -8px;
-            right: -8px;
-            background-color: var(--danger);
-            color: white;
-            border-radius: 50%;
-            width: 20px;
-            height: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.75rem;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 16px;
             font-weight: 600;
-            animation: pulse 0.5s;
-        }
-
-        .cart-item {
-            display: flex;
-            gap: 1rem;
-            padding: 1rem;
-            border-bottom: 1px solid var(--border-color);
-            animation: slideInUp 0.3s ease-out;
-            transition: background-color 0.2s;
-        }
-
-        .cart-item:hover {
-            background-color: var(--bg-secondary);
-        }
-
-        .cart-item-image {
-            width: 80px;
-            height: 80px;
-            object-fit: cover;
-            border-radius: 8px;
-        }
-
-        .cart-item-info {
-            flex: 1;
-        }
-
-        .cart-total {
-            padding: 1.5rem;
-            border-top: 2px solid var(--border-color);
-            font-size: 1.3rem;
-            font-weight: 700;
-            text-align: right;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 3rem;
-            color: var(--text-secondary);
-            animation: fadeIn 0.5s;
-        }
-
-        .settings-section {
-            margin-bottom: 2rem;
-        }
-
-        .settings-section h3 {
-            margin-bottom: 1rem;
-            font-size: 1.1rem;
-        }
-
-        .setting-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1rem;
-            background-color: var(--bg-secondary);
-            border-radius: 8px;
-            margin-bottom: 0.5rem;
-            transition: all 0.2s;
-        }
-
-        .setting-item:hover {
-            background-color: var(--bg-primary);
-            border: 1px solid var(--border-color);
-            transform: translateX(4px);
-        }
-
-        .toggle-switch {
-            position: relative;
-            width: 50px;
-            height: 26px;
-            background-color: var(--border-color);
-            border-radius: 13px;
             cursor: pointer;
-            transition: background-color 0.3s;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 5px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        #status {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            background: white;
+            border-left: 4px solid #667eea;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        #detections {
+            margin-top: 10px;
+            padding: 10px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            min-height: 40px;
+            color: #1976d2;
+            font-weight: 500;
+        }
+        
+        .loading {
+            color: #ff9800;
+        }
+        
+        .ready {
+            color: #4caf50;
+        }
+        
+        .error {
+            color: #f44336;
         }
 
-        .toggle-switch.active {
-            background-color: var(--accent);
-        }
-
-        .toggle-slider {
-            position: absolute;
-            top: 3px;
-            left: 3px;
-            width: 20px;
-            height: 20px;
-            background-color: white;
-            border-radius: 50%;
-            transition: transform 0.3s;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-        }
-
-        .toggle-switch.active .toggle-slider {
-            transform: translateX(24px);
-        }
-
-        /* Toast Notifications */
-        .toast-container {
-            position: fixed;
-            top: 80px;
-            right: 20px;
-            z-index: 2000;
+        .button-group {
             display: flex;
-            flex-direction: column;
+            flex-wrap: wrap;
             gap: 10px;
         }
 
-        .toast {
-            background-color: var(--bg-card);
-            border-left: 4px solid var(--accent);
-            border-radius: 8px;
-            padding: 1rem 1.5rem;
-            box-shadow: 0 4px 12px var(--shadow);
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            min-width: 300px;
-            animation: slideInRight 0.3s ease-out;
-        }
-
-        @keyframes slideInRight {
-            from {
-                transform: translateX(400px);
-                opacity: 0;
-            }
-            to {
-                transform: translateX(0);
-                opacity: 1;
-            }
-        }
-
-        @keyframes slideOutRight {
-            from {
-                transform: translateX(0);
-                opacity: 1;
-            }
-            to {
-                transform: translateX(400px);
-                opacity: 0;
-            }
-        }
-
-        .toast.removing {
-            animation: slideOutRight 0.3s ease-out;
-        }
-
-        .toast-icon {
-            font-size: 1.5rem;
-            flex-shrink: 0;
-        }
-
-        .toast-content {
-            flex: 1;
-        }
-
-        .toast-title {
-            font-weight: 600;
-            margin-bottom: 0.25rem;
-        }
-
-        .toast-message {
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-        }
-
-        .toast.success {
-            border-left-color: var(--success);
-        }
-
-        .toast.error {
-            border-left-color: var(--danger);
-        }
-
-        .toast.warning {
-            border-left-color: var(--warning);
-        }
-
-        .toast.info {
-            border-left-color: var(--accent);
-        }
-
-        /* Loading Skeleton */
-        .skeleton {
-            background: linear-gradient(90deg, var(--bg-secondary) 25%, var(--bg-primary) 50%, var(--bg-secondary) 75%);
-            background-size: 200% 100%;
-            animation: shimmer 1.5s infinite;
-            border-radius: 8px;
-        }
-
-        .loading-products {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 2rem;
-        }
-
-        .skeleton-card {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            overflow: hidden;
-        }
-
-        .skeleton-image {
-            height: 240px;
-        }
-
-        .skeleton-content {
-            padding: 1.25rem;
-        }
-
-        .skeleton-title {
-            height: 20px;
-            margin-bottom: 1rem;
-        }
-
-        .skeleton-text {
-            height: 16px;
-            margin-bottom: 0.5rem;
-        }
-
-        .skeleton-price {
-            height: 24px;
-            width: 60%;
-            margin-bottom: 1rem;
-        }
-
-        .skeleton-button {
-            height: 40px;
-        }
-
-        /* Quantity Controls */
-        .quantity-controls {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            margin-top: 0.5rem;
-        }
-
-        .quantity-btn {
-            width: 28px;
-            height: 28px;
-            border: 1px solid var(--border-color);
-            background-color: var(--bg-secondary);
-            border-radius: 4px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s;
-            color: var(--text-primary);
-        }
-
-        .quantity-btn:hover {
-            background-color: var(--accent);
+        #fps {
+            display: inline-block;
+            background: #4caf50;
             color: white;
-            border-color: var(--accent);
-        }
-
-        .quantity-display {
-            min-width: 30px;
-            text-align: center;
-            font-weight: 600;
-        }
-
-        @media (max-width: 768px) {
-            .header-content {
-                flex-wrap: wrap;
-            }
-
-            .search-bar {
-                order: 3;
-                width: 100%;
-                max-width: none;
-            }
-
-            .products-grid {
-                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-                gap: 1rem;
-            }
-
-            .toast-container {
-                right: 10px;
-                left: 10px;
-            }
-
-            .toast {
-                min-width: auto;
-            }
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 14px;
+            margin-left: 10px;
         }
     </style>
 </head>
 <body>
-    <div class="toast-container" id="toastContainer"></div>
-
-    <header class="header">
-        <div class="header-content">
-            <div class="logo" onclick="showHome()">🛍️ ModernShop</div>
-            <div class="search-bar">
-                <input type="text" id="searchInput" placeholder="Search products..." oninput="searchProducts()">
-            </div>
-            <div class="header-actions">
-                <button class="icon-btn" onclick="toggleTheme()" title="Toggle theme">🌓</button>
-                <button class="icon-btn" onclick="showSettings()" title="Settings">⚙️</button>
-                <div style="position: relative;">
-                    <button class="icon-btn" onclick="toggleCart()" title="Cart">🛒</button>
-                    <span class="cart-badge" id="cartBadge" style="display: none;">0</span>
-                </div>
-                <div id="userSection"></div>
-            </div>
+    <h1>📷 Real-time Object Detection</h1>
+    
+    <div id="container">
+        <div id="videoContainer">
+            <video id="video" autoplay playsinline></video>
+            <canvas id="canvas"></canvas>
         </div>
-    </header>
-
-    <div id="g_id_onload"
-         data-client_id="YOUR_GOOGLE_CLIENT_ID"
-         data-callback="handleCredentialResponse">
-    </div>
-
-    <div class="container">
-        <div id="adminPanel" style="display: none;">
-            <div class="admin-panel">
-                <div class="admin-header">
-                    <div>
-                        <h2>Admin Panel</h2>
-                        <p style="opacity: 0.9; margin-top: 0.5rem;">Manage your products and inventory</p>
-                    </div>
-                    <button class="btn btn-primary" onclick="showAddProductModal()">+ Add Product</button>
-                </div>
+        
+        <div id="controls">
+            <div class="button-group">
+                <button id="startBtn">Start Camera</button>
+                <button id="stopBtn" disabled>Stop Camera</button>
+                <button id="switchBtn" disabled>Switch Camera</button>
             </div>
-        </div>
-
-        <div id="categoriesSection" class="categories"></div>
-        <div id="productsGrid" class="products-grid"></div>
-    </div>
-
-    <!-- Login Modal -->
-    <div id="loginModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 class="modal-title">Welcome Back</h2>
-                <button class="close-btn" onclick="closeModal('loginModal')">×</button>
-            </div>
-            <div style="text-align: center; padding: 2rem 0;">
-                <p style="margin-bottom: 1.5rem; color: var(--text-secondary);">Sign in to continue shopping</p>
-                <div id="g_id_signin"></div>
-                <button class="btn btn-primary" onclick="demoLogin()" style="width: 100%; margin-top: 1rem;">
-                    Demo Login (Admin)
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Add Product Modal -->
-    <div id="addProductModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 class="modal-title">Add New Product</h2>
-                <button class="close-btn" onclick="closeModal('addProductModal')">×</button>
-            </div>
-            <form id="productForm" onsubmit="addProduct(event)">
-                <div class="form-group">
-                    <label>Product Name</label>
-                    <input type="text" id="productName" required>
-                </div>
-                <div class="form-group">
-                    <label>Category</label>
-                    <select id="productCategory" required>
-                        <option value="Electronics">Electronics</option>
-                        <option value="Fashion">Fashion</option>
-                        <option value="Home">Home & Living</option>
-                        <option value="Sports">Sports</option>
-                        <option value="Books">Books</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Price ($)</label>
-                    <input type="number" id="productPrice" step="0.01" required>
-                </div>
-                <div class="form-group">
-                    <label>Description</label>
-                    <textarea id="productDescription" required></textarea>
-                </div>
-                <div class="form-group">
-                    <label>Image URL</label>
-                    <input type="url" id="productImage" placeholder="https://example.com/image.jpg">
-                </div>
-                <button type="submit" class="btn btn-primary" style="width: 100%;">Add Product</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- Cart Modal -->
-    <div id="cartModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 class="modal-title">Shopping Cart</h2>
-                <button class="close-btn" onclick="closeModal('cartModal')">×</button>
-            </div>
-            <div id="cartItems"></div>
-            <div class="cart-total" id="cartTotal"></div>
-            <button class="btn btn-primary" style="width: 100%;" onclick="checkout()">Checkout</button>
-        </div>
-    </div>
-
-    <!-- Settings Modal -->
-    <div id="settingsModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 class="modal-title">Settings</h2>
-                <button class="close-btn" onclick="closeModal('settingsModal')">×</button>
-            </div>
-            <div class="settings-section">
-                <h3>Appearance</h3>
-                <div class="setting-item">
-                    <span>Dark Mode</span>
-                    <div class="toggle-switch" id="darkModeToggle" onclick="toggleTheme()">
-                        <div class="toggle-slider"></div>
-                    </div>
-                </div>
-            </div>
-            <div class="settings-section">
-                <h3>Account</h3>
-                <button class="btn btn-secondary" style="width: 100%;" onclick="logout()">Sign Out</button>
-            </div>
+            <div id="status">Click "Start Camera" to begin</div>
+            <div id="detections">Detected objects will appear here...</div>
         </div>
     </div>
 
     <script>
-        let currentUser = null;
-        let products = [
-            {id: 1, name: "Wireless Headphones", category: "Electronics", price: 99.99, description: "Premium noise-cancelling headphones", image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400"},
-            {id: 2, name: "Smart Watch", category: "Electronics", price: 299.99, description: "Fitness tracker with heart rate monitor", image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400"},
-            {id: 3, name: "Denim Jacket", category: "Fashion", price: 79.99, description: "Classic blue denim jacket", image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=400"},
-            {id: 4, name: "Running Shoes", category: "Sports", price: 129.99, description: "Lightweight athletic shoes", image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400"},
-            {id: 5, name: "Coffee Maker", category: "Home", price: 149.99, description: "Programmable coffee machine", image: "https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?w=400"},
-            {id: 6, name: "Desk Lamp", category: "Home", price: 45.99, description: "LED desk lamp with adjustable brightness", image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=400"}
-        ];
-        let cart = [];
-        let currentCategory = "All";
+        let model;
+        let video = document.getElementById('video');
+        let canvas = document.getElementById('canvas');
+        let ctx = canvas.getContext('2d');
+        let stream;
+        let isDetecting = false;
+        let currentFacingMode = 'environment'; // Start with back camera on mobile
+        let lastFrameTime = Date.now();
+        let fps = 0;
 
-        // Toast Notification System
-        function showToast(title, message, type = 'info') {
-            const container = document.getElementById('toastContainer');
-            const toast = document.createElement('div');
-            toast.className = `toast ${type}`;
-            
-            const icons = {
-                success: '✓',
-                error: '✕',
-                warning: '⚠',
-                info: 'ℹ'
-            };
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const switchBtn = document.getElementById('switchBtn');
+        const status = document.getElementById('status');
+        const detections = document.getElementById('detections');
 
-            toast.innerHTML = `
-                <div class="toast-icon">${icons[type]}</div>
-                <div class="toast-content">
-                    <div class="toast-title">${title}</div>
-                    <div class="toast-message">${message}</div>
-                </div>
-            `;
-
-            container.appendChild(toast);
-
-            setTimeout(() => {
-                toast.classList.add('removing');
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
-        }
-
-        function handleCredentialResponse(response) {
-            const payload = parseJwt(response.credential);
-            loginUser(payload.email, payload.name, payload.picture);
-        }
-
-        function parseJwt(token) {
-            const base64Url = token.split('.')[1];
-            const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-            return JSON.parse(window.atob(base64));
-        }
-
-        function demoLogin() {
-            loginUser('moxen563@gmail.com', 'Admin User', 'https://via.placeholder.com/36');
-        }
-
-        function loginUser(email, name, picture) {
-            currentUser = {email, name, picture};
-            closeModal('loginModal');
-            showToast('Welcome!', `Logged in as ${name}`, 'success');
-            updateUI();
-        }
-
-        function logout() {
-            currentUser = null;
-            cart = [];
-            closeModal('settingsModal');
-            showToast('Goodbye!', 'You have been logged out', 'info');
-            updateUI();
-        }
-
-        function updateUI() {
-            const userSection = document.getElementById('userSection');
-            
-            if (currentUser) {
-                userSection.innerHTML = `
-                    <div class="user-info" onclick="showSettings()">
-                        <img src="${currentUser.picture}" alt="${currentUser.name}" class="user-avatar">
-                        <span>${currentUser.name.split(' ')[0]}</span>
-                    </div>
-                `;
-                
-                const isAdmin = currentUser.email === 'moxen563@gmail.com';
-                document.getElementById('adminPanel').style.display = isAdmin ? 'block' : 'none';
-            } else {
-                userSection.innerHTML = '<button class="btn btn-primary" onclick="showLogin()">Sign In</button>';
-                document.getElementById('adminPanel').style.display = 'none';
+        // Load the COCO-SSD model
+        async function loadModel() {
+            status.innerHTML = '<span class="loading">⏳ Loading AI model... This may take a moment.</span>';
+            try {
+                model = await cocoSsd.load();
+                status.innerHTML = '<span class="ready">✅ Model loaded! Ready to detect objects.</span>';
+                return true;
+            } catch (error) {
+                status.innerHTML = '<span class="error">❌ Error loading model: ' + error.message + '</span>';
+                return false;
             }
+        }
+
+        // Start camera
+        async function startCamera() {
+            try {
+                const constraints = {
+                    video: {
+                        facingMode: currentFacingMode,
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    }
+                };
+
+                stream = await navigator.mediaDevices.getUserMedia(constraints);
+                video.srcObject = stream;
+                
+                video.onloadedmetadata = () => {
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    startBtn.disabled = true;
+                    stopBtn.disabled = false;
+                    switchBtn.disabled = false;
+                    status.innerHTML = '<span class="ready">✅ Camera active. Detecting objects...</span>';
+                    
+                    if (!isDetecting) {
+                        isDetecting = true;
+                        detectObjects();
+                    }
+                };
+            } catch (error) {
+                status.innerHTML = '<span class="error">❌ Camera error: ' + error.message + '</span>';
+            }
+        }
+
+        // Stop camera
+        function stopCamera() {
+            isDetecting = false;
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+            video.srcObject = null;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            switchBtn.disabled = true;
+            status.innerHTML = 'Camera stopped.';
+            detections.innerHTML = 'Detected objects will appear here...';
+        }
+
+        // Switch camera (front/back)
+        async function switchCamera() {
+            currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
+            stopCamera();
+            await startCamera();
+        }
+
+        // Detect objects in video stream
+        async function detectObjects() {
+            if (!isDetecting) return;
+
+            const predictions = await model.detect(video);
             
-            renderProducts();
-            renderCategories();
-            updateCartBadge();
-        }
-
-        function showLogin() {
-            document.getElementById('loginModal').classList.add('active');
-        }
-
-        function closeModal(modalId) {
-            document.getElementById(modalId).classList.remove('active');
-        }
-
-        function renderCategories() {
-            const categories = ['All', ...new Set(products.map(p => p.category))];
-            const container = document.getElementById('categoriesSection');
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
             
-            container.innerHTML = categories.map(cat => 
-                `<div class="category-chip ${currentCategory === cat ? 'active' : ''}" onclick="filterCategory('${cat}')">${cat}</div>`
-            ).join('');
-        }
-
-        function filterCategory(category) {
-            currentCategory = category;
-            renderProducts();
-            renderCategories();
-            showToast('Filter Applied', `Showing ${category === 'All' ? 'all' : category} products`, 'info');
-        }
-
-        function renderProducts() {
-            const container = document.getElementById('productsGrid');
-            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            // Draw bounding boxes
+            ctx.font = '18px Arial';
+            ctx.lineWidth = 3;
             
-            let filtered = products.filter(p => {
-                const matchesCategory = currentCategory === 'All' || p.category === currentCategory;
-                const matchesSearch = p.name.toLowerCase().includes(searchTerm) || 
-                                    p.description.toLowerCase().includes(searchTerm);
-                return matchesCategory && matchesSearch;
+            predictions.forEach(prediction => {
+                const [x, y, width, height] = prediction.bbox;
+                
+                // Draw box
+                ctx.strokeStyle = '#00ff00';
+                ctx.fillStyle = '#00ff00';
+                ctx.strokeRect(x, y, width, height);
+                
+                // Draw label background
+                const textWidth = ctx.measureText(prediction.class).width;
+                ctx.fillRect(x, y - 25, textWidth + 10, 25);
+                
+                // Draw label text
+                ctx.fillStyle = '#000000';
+                ctx.fillText(prediction.class, x + 5, y - 7);
+                
+                // Draw confidence
+                ctx.fillStyle = '#00ff00';
+                const conf = Math.round(prediction.score * 100);
+                ctx.fillRect(x, y + height, textWidth + 10, 25);
+                ctx.fillStyle = '#000000';
+                ctx.fillText(conf + '%', x + 5, y + height + 18);
             });
 
-            if (filtered.length === 0) {
-                container.innerHTML = '<div class="empty-state"><h3>😔 No products found</h3><p>Try adjusting your search or filters</p></div>';
-                return;
-            }
+            // Calculate FPS
+            const now = Date.now();
+            fps = Math.round(1000 / (now - lastFrameTime));
+            lastFrameTime = now;
 
-            container.innerHTML = filtered.map(product => `
-                <div class="product-card">
-                    <img src="${product.image}" alt="${product.name}" class="product-image" onerror="this.src='https://via.placeholder.com/400x240?text=Product'">
-                    <div class="product-info">
-                        <div class="product-category">${product.category}</div>
-                        <div class="product-title">${product.name}</div>
-                        <div class="product-price">${product.price.toFixed(2)}</div>
-                        <button class="btn btn-primary" style="width: 100%;" onclick="addToCart(${product.id})">Add to Cart</button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function searchProducts() {
-            renderProducts();
-        }
-
-        function showAddProductModal() {
-            document.getElementById('addProductModal').classList.add('active');
-        }
-
-        function addProduct(e) {
-            e.preventDefault();
-            
-            const newProduct = {
-                id: products.length + 1,
-                name: document.getElementById('productName').value,
-                category: document.getElementById('productCategory').value,
-                price: parseFloat(document.getElementById('productPrice').value),
-                description: document.getElementById('productDescription').value,
-                image: document.getElementById('productImage').value || 'https://via.placeholder.com/400x240?text=Product'
-            };
-
-            products.push(newProduct);
-            closeModal('addProductModal');
-            document.getElementById('productForm').reset();
-            renderProducts();
-            renderCategories();
-            showToast('Success!', `${newProduct.name} has been added to the store`, 'success');
-        }
-
-        function addToCart(productId) {
-            if (!currentUser) {
-                showLogin();
-                showToast('Login Required', 'Please sign in to add items to cart', 'warning');
-                return;
-            }
-
-            const product = products.find(p => p.id === productId);
-            const existingItem = cart.find(item => item.id === productId);
-
-            if (existingItem) {
-                existingItem.quantity++;
-                showToast('Updated Cart', `${product.name} quantity increased`, 'success');
+            // Update detections display
+            if (predictions.length > 0) {
+                const objectList = predictions.map(p => 
+                    `${p.class} (${Math.round(p.score * 100)}%)`
+                ).join(', ');
+                detections.innerHTML = `<strong>Detected:</strong> ${objectList} <span id="fps">FPS: ${fps}</span>`;
             } else {
-                cart.push({...product, quantity: 1});
-                showToast('Added to Cart!', `${product.name} added successfully`, 'success');
+                detections.innerHTML = `No objects detected <span id="fps">FPS: ${fps}</span>`;
             }
 
-            updateCartBadge();
+            // Continue detection loop
+            requestAnimationFrame(detectObjects);
         }
 
-        function updateCartBadge() {
-            const badge = document.getElementById('cartBadge');
-            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-            
-            if (totalItems > 0) {
-                badge.textContent = totalItems;
-                badge.style.display = 'flex';
-            } else {
-                badge.style.display = 'none';
+        // Event listeners
+        startBtn.addEventListener('click', async () => {
+            if (!model) {
+                const loaded = await loadModel();
+                if (!loaded) return;
             }
-        }
+            startCamera();
+        });
 
-        function toggleCart() {
-            if (!currentUser) {
-                showLogin();
-                showToast('Login Required', 'Please sign in to view your cart', 'warning');
-                return;
-            }
+        stopBtn.addEventListener('click', stopCamera);
+        switchBtn.addEventListener('click', switchCamera);
 
-            const cartItems = document.getElementById('cartItems');
-            const cartTotal = document.getElementById('cartTotal');
-
-            if (cart.length === 0) {
-                cartItems.innerHTML = '<div class="empty-state"><h3>🛒 Your cart is empty</h3><p>Add some products to get started</p></div>';
-                cartTotal.innerHTML = '';
-            } else {
-                cartItems.innerHTML = cart.map(item => `
-                    <div class="cart-item">
-                        <img src="${item.image}" alt="${item.name}" class="cart-item-image">
-                        <div class="cart-item-info">
-                            <div style="font-weight: 600;">${item.name}</div>
-                            <div class="quantity-controls">
-                                <button class="quantity-btn" onclick="updateQuantity(${item.id}, -1)">−</button>
-                                <span class="quantity-display">${item.quantity}</span>
-                                <button class="quantity-btn" onclick="updateQuantity(${item.id}, 1)">+</button>
-                            </div>
-                            <div style="color: var(--accent); font-weight: 600; margin-top: 0.5rem;">${(item.price * item.quantity).toFixed(2)}</div>
-                        </div>
-                        <button class="btn btn-secondary" onclick="removeFromCart(${item.id})">Remove</button>
-                    </div>
-                `).join('');
-
-                const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-                cartTotal.innerHTML = `Total: ${total.toFixed(2)}`;
-            }
-
-            document.getElementById('cartModal').classList.add('active');
-        }
-
-        function updateQuantity(productId, change) {
-            const item = cart.find(i => i.id === productId);
-            if (item) {
-                item.quantity += change;
-                if (item.quantity <= 0) {
-                    removeFromCart(productId);
-                } else {
-                    updateCartBadge();
-                    toggleCart();
-                }
-            }
-        }
-
-        function removeFromCart(productId) {
-            const product = cart.find(item => item.id === productId);
-            cart = cart.filter(item => item.id !== productId);
-            updateCartBadge();
-            showToast('Removed', `${product.name} removed from cart`, 'info');
-            toggleCart();
-        }
-
-        function checkout() {
-            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-            showToast('Order Confirmed!', `Your order of ${total.toFixed(2)} has been placed successfully`, 'success');
-            cart = [];
-            updateCartBadge();
-            closeModal('cartModal');
-        }
-
-        function toggleTheme() {
-            const html = document.documentElement;
-            const isDark = html.getAttribute('data-theme') === 'dark';
-            html.setAttribute('data-theme', isDark ? 'light' : 'dark');
-            
-            const toggle = document.getElementById('darkModeToggle');
-            if (toggle) {
-                toggle.classList.toggle('active', !isDark);
-            }
-
-            showToast('Theme Changed', `Switched to ${isDark ? 'light' : 'dark'} mode`, 'info');
-        }
-
-        function showSettings() {
-            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-            document.getElementById('darkModeToggle').classList.toggle('active', isDark);
-            document.getElementById('settingsModal').classList.add('active');
-        }
-
-        function showHome() {
-            currentCategory = 'All';
-            document.getElementById('searchInput').value = '';
-            renderProducts();
-            renderCategories();
-        }
-
-        // Initialize
-        updateUI();
+        // Load model on page load
+        window.addEventListener('load', loadModel);
     </script>
 </body>
 </html>
